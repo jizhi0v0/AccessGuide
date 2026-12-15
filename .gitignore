@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+.DS_Store
+*.app/
+*.zip
+*.xcuserstate
+xcuserdata/
+RC-27.3.png
