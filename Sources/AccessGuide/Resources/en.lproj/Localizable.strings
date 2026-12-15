@@ -1,6 +1,6 @@
 "deviceControl.title" = "Device Control and Data Access";
 "deviceControl.detail" = "Full control grants broad access to your Mac and data. Choose Apps limits control to selected apps.";
-"deviceControl.1" = "Click + in System & App Protection Override";
+"deviceControl.1" = "Check {app} in System & App Protection Override. Use ⓘ if listed, or + if missing.";
 "deviceControl.2" = "Choose {app} under Recently Requested";
 "deviceControl.3" = "For {app} only, click Override System Protections";
 "deviceControl.4" = "Review each warning. If you agree, click OK for each, then Allow System & App Protection Override";
@@ -12,7 +12,7 @@
 "screenRecording.3" = "Click Add";
 "screenRecording.4" = "Click Later to return to setup";
 "back" = "Back";
-"picker" = "Drag {app} into the list and click Add";
+"picker" = "Drag {app} into the file list. Check selection before Add. If dimmed, cancel and check the list.";
 "authenticate" = "Authenticate in System Settings to continue";
 "check" = "Check {app} in the list. Go back when done, or click + to retry.";
 "intro" = "Stay on the indicated page and confirm the app is {app}. You can cancel without granting access.";
@@ -32,3 +32,6 @@
 "fullDiskAccess.warnings" = "Read every warning. If you agree, click OK for each and Turn On Full Disk Access.";
 "fullDiskAccess.folders" = "Choose only the folders you need, then click Done. This keeps full access off.";
 "scoped.cancel" = "Cancel full control. Start again and select Choose Apps.";
+"fullDiskAccess.quit" = "Choose when to quit the app";
+"fullDiskAccess.verify" = "Confirm the {app} app is selected, then click Add. If Add is dimmed, cancel and check the Full Disk Access list.";
+"restartHint" = "If you chose Later, quit and reopen {app} when ready. Check the permission in System Settings.";

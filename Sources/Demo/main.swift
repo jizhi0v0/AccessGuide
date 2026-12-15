@@ -80,7 +80,11 @@ final class Controller: NSObject, NSApplicationDelegate {
     home.orderOut(nil)
     presenter.present(guide) { [weak self] result in
       guard let self else { return }
-      self.showHome(result == .unavailable ? self.strings["unavailable"] : nil)
+      switch result {
+      case .unavailable: self.showHome(self.strings["unavailable"])
+      case .finished where self.presenter.sawRestartPrompt: self.showHome(self.strings["restartHint"])
+      default: self.showHome()
+      }
     }
   }
 }

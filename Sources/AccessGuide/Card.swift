@@ -47,6 +47,7 @@ struct Surface {
 }
 
 final class GuideHost: NSHostingView<Card> {
+  var initialHeight: CGFloat?
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
@@ -90,7 +91,6 @@ struct Card: View {
   let backTitle: String
   let style: GuideStyle
   let dragStepIndices: Set<Int>
-  let retryText: String?
   @ObservedObject var progress: PanelState
   let back: () -> Void
   func label(_ i: Int) -> String {
@@ -142,18 +142,14 @@ struct Card: View {
           Text("\(i+1)").font(.system(size: 13, weight: .semibold))
             .frame(width: 24, height: 24)
             .background {
-              Circle().fill(current ? style.accent : .white.opacity(0.15))
-                .animation(.easeInOut(duration: 0.16), value: current)
+              Circle().fill(.white.opacity(0.15))
+              Circle().fill(style.accent)
+                .animation(.easeInOut(duration: 0.16)) { badge in
+                  badge.opacity(current ? 1 : 0)
+                }
             }
-          ZStack(alignment: .topLeading) {
-            if i == 0, let retryText {
-              // Measure both localized variants at the actual row width, even when retry is shorter.
-              Text(verbatim: steps[i]).hidden()
-              Text(verbatim: retryText).hidden()
-            }
-            Text(verbatim: label(i))
-          }
-            .font(.system(size: 14, weight: .medium))
+          Text(verbatim: label(i))
+            .font(.body)
             .foregroundStyle(.white.opacity(current ? 0.96 : 0.65))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 3).frame(maxWidth: .infinity, alignment: .leading)
@@ -167,8 +163,10 @@ struct Card: View {
               .animation(.easeInOut(duration: 0.16), value: showIcon)
           }
         }.padding(8).background {
-          RoundedRectangle(cornerRadius: 8).fill(style.accent.opacity(current ? 0.15 : 0))
-            .animation(.easeInOut(duration: 0.16), value: current)
+          RoundedRectangle(cornerRadius: 8).fill(style.accent)
+            .animation(.easeInOut(duration: 0.16)) { highlight in
+              highlight.opacity(current ? 0.15 : 0)
+            }
         }
       }
     }.padding(.horizontal, 3).padding(.vertical, 9)

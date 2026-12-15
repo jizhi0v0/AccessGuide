@@ -1,6 +1,6 @@
 "deviceControl.title" = "裝置控制與資料存取";
 "deviceControl.detail" = "完整控制可存取 Mac 和個人資料。也可以選擇只控制指定的 App。";
-"deviceControl.1" = "在「系統與 App 保護覆寫」列表下方按一下 +";
+"deviceControl.1" = "在「系統與 App 保護覆寫」中找到 {app}，按右側 ⓘ。未列出時按 +。";
 "deviceControl.2" = "在「最近要求」中選取 {app}";
 "deviceControl.3" = "確認是 {app} 後，按一下「覆寫系統保護」";
 "deviceControl.4" = "逐項閱讀警告。同意後逐一按一下「好」，再允許覆寫系統與 App 保護";
@@ -12,7 +12,7 @@
 "screenRecording.3" = "按一下「加入」";
 "screenRecording.4" = "按一下「稍後」返回設定";
 "back" = "返回";
-"picker" = "將 {app} 拖入列表並按一下「加入」";
+"picker" = "將 {app} 拖入檔案列表。確認選取後按「加入」，灰色時取消並檢查列表。";
 "authenticate" = "在系統設定中完成身分驗證";
 "check" = "請檢查列表中的 {app}。完成後返回，或按一下 + 重試。";
 "intro" = "請留在指定頁面，確認 App 是 {app}。可隨時取消，不必授權。";
@@ -32,3 +32,6 @@
 "fullDiskAccess.warnings" = "逐項閱讀警告。同意後逐一按「好」，再開啟完整磁碟取用權。";
 "fullDiskAccess.folders" = "只選擇需要的檔案夾，再按「完成」。這不會開啟完整磁碟取用權。";
 "scoped.cancel" = "請取消完整控制，重新開始並選「選擇 App」。";
+"fullDiskAccess.quit" = "選擇何時結束 App";
+"fullDiskAccess.verify" = "確認選取的是 {app} App，再按「加入」。若按鈕呈灰色，按「取消」，回到完整磁碟取用權列表檢查。";
+"restartHint" = "若選擇「稍後」，請於方便時結束並重新開啟 {app}。請在系統設定中確認權限。";

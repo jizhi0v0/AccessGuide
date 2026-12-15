@@ -16,6 +16,7 @@ public struct GuideSnapshot: Sendable {
   public let sheets: [CGSize]
   public let hasPrivacyMenu: Bool
   public let hasPicker: Bool
+  /// A drop landed in the picker. Selection and Add availability remain unknown.
   public let droppedInPicker: Bool
   /// Seconds observed while the target window was in the foreground.
   public let elapsed: TimeInterval
@@ -102,7 +103,6 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
 
 @MainActor struct BuiltInFlow: GuideFlow {
   var dragStepIndices: Set<Int> { [1] }
-  var retryText: String? { kind == .deviceControl ? nil : strings["check"] }
   let kind: PermissionGuide
   let strings: GuideStrings
   var selectedApp: String? = nil
@@ -117,7 +117,7 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
     }
     if kind == .fullDiskAccess {
       return [
-        "fullDiskAccess.1", "screenRecording.2", "screenRecording.3", "fullDiskAccess.choice",
+        "fullDiskAccess.1", "screenRecording.2", "fullDiskAccess.verify", "fullDiskAccess.choice",
         "fullDiskAccess.warnings", "authenticate",
       ].map { strings[$0] }
     }
@@ -167,8 +167,83 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
   var lastWarning: TimeInterval?
   var lastSelection: TimeInterval?
   var recording = RecordingPhase.idle
-  enum RecordingPhase { case idle, picker, dropped, authenticating, alert, check }
+  enum RecordingPhase { case idle, picker, authenticating, alert, check }
+  private var previousStep: GuideAction?
+  private var quitPrompt: GuideAction?
+  var sawRestartPrompt: Bool { quitPrompt != nil || recording == .alert }
+  private var fallbackStarted: TimeInterval?
+  private var fallbackStep: Int?
+  private var missingSince: TimeInterval?
+
+  // A warning may be briefly uncovered before the next alert. Wait for a
+  // continuous fallback, but bound alternating empty and warning samples.
+  private mutating func holding(_ step: Int?, at time: TimeInterval) -> Bool {
+    if let step {
+      let start = fallbackStarted ?? time
+      fallbackStarted = start
+      if fallbackStep != step {
+        fallbackStep = step
+        missingSince = time
+      }
+      if let missingSince, time - missingSince < 0.7, time - start < 1.4 { return true }
+    }
+    fallbackStep = nil
+    fallbackStarted = nil
+    missingSince = nil
+    return false
+  }
+
   mutating func advance(_ s: GuideSnapshot) -> GuideAction {
+    // We can observe the alert closing, not which button was pressed.
+    let compactAlert = s.sheets.contains { $0.width < 350 && $0.height < 260 }
+    if let quitPrompt {
+      let unexpectedFullControl = selectedApp != nil
+        && s.sheets.contains { (470...580).contains($0.width) && $0.height > 460 }
+      if !unexpectedFullControl { return compactAlert ? quitPrompt : .finish }
+      self.quitPrompt = nil
+    }
+    let action = observe(s)
+    guard case .highlight(let next, _, _) = action else { return action }
+    if compactAlert, !s.hasPicker, !s.hasPrivacyMenu {
+      let finalStep = steps.count - 1
+      let afterControl: Bool
+      if case .highlight(let prior, _, _) = previousStep {
+        afterControl = kind == .deviceControl && prior >= 3 && next != 2
+      } else {
+        afterControl = false
+      }
+      if afterControl || ((kind == .fullDiskAccess || kind == .appManagement) && next == finalStep) {
+        let prompt = GuideAction.highlight(finalStep, text: strings["fullDiskAccess.quit"])
+        quitPrompt = prompt
+        return prompt
+      }
+    }
+    var fallback: Int?
+    if case .highlight(let prior, _, _) = previousStep, !s.hasPicker, !s.hasPrivacyMenu {
+      let warning = (kind == .deviceControl && prior == 4 && next == 3)
+        || (kind == .fullDiskAccess && prior == 5 && next == 4)
+      let gap = s.sheets.isEmpty || kind == .fullDiskAccess || (kind == .deviceControl && prior == 4)
+      if warning || (next == 0 && gap) { fallback = next }
+    }
+    if holding(fallback, at: s.elapsed), let previousStep {
+      return previousStep
+    }
+    // A settled return to the list ends the picker request. A new password
+    // prompt belongs to the next attempt, not to the cancelled selection.
+    if next == 0 && recording == .picker {
+      lastPicker = nil
+      recording = .check
+    }
+    // Retain the instruction, never the ability to drag into a vanished picker.
+    if case .highlight(_, let text, _) = action, next > 0 {
+      previousStep = .highlight(next, text: text)
+    } else {
+      previousStep = nil
+    }
+    return action
+  }
+
+  private mutating func observe(_ s: GuideSnapshot) -> GuideAction {
     let narrow = s.sheets.first { $0.width < 350 }
     switch kind {
     case .deviceControl:
@@ -238,12 +313,13 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
       }
       if s.hasPicker {
         lastPicker = s.elapsed
-        recording = s.droppedInPicker ? .dropped : .picker
+        recording = .picker
         return s.droppedInPicker ? .highlight(2) : .highlight(1, dragApp: true)
       }
       if let narrow {
         let afterPicker =
-          recording == .authenticating || (lastPicker.map { s.elapsed - $0 < 3 } ?? false)
+          (kind == .fullDiskAccess && previousStep != nil) || recording == .authenticating
+          || (lastPicker.map { s.elapsed - $0 < 3 } ?? false)
         if recording == .alert || (kind == .screenRecording && afterPicker && narrow.height < 330) {
           recording = .alert
           return .highlight(3)
@@ -257,16 +333,9 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
         recording = .idle
         return .highlight(0, text: strings["authenticate"])
       }
-      // The picker can disappear several samples before the disk choice sheet arrives.
-      // Keep Add highlighted only after a drop. A real sheet above always wins.
-      if kind == .fullDiskAccess, recording == .dropped, s.sheets.isEmpty, let lastPicker,
-        s.elapsed - lastPicker < 0.7
-      {
-        return .highlight(2)
-      }
       if recording == .alert { return .finish }
       if recording != .idle {
-        recording = .check
+        if recording != .picker { recording = .check }
         return .highlight(0, text: strings["check"])
       }
       return .highlight(0)

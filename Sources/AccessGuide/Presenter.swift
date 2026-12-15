@@ -6,6 +6,7 @@ import SwiftUI
   public let strings: GuideStrings
   public let style: GuideStyle
   public var isPresenting: Bool { active != nil }
+  package private(set) var sawRestartPrompt = false
   let panel = NSPanel(
     contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
     defer: false)
@@ -43,6 +44,7 @@ import SwiftUI
       onEnd(.replaced)
       return
     }
+    sawRestartPrompt = false
     let session = Session(flow, onEnd)
     let title = flow.title
     let dragStepIndices = flow.dragStepIndices
@@ -57,8 +59,7 @@ import SwiftUI
     active = session
     let card = Card(
       title: title, steps: session.steps, backTitle: strings["back"], style: style,
-      dragStepIndices: dragStepIndices, retryText: (flow as? BuiltInFlow)?.retryText,
-      progress: session.state
+      dragStepIndices: dragStepIndices, progress: session.state
     ) { [weak self, weak session] in
       if let session { self?.end(session, .dismissed) }
     }
@@ -82,6 +83,7 @@ import SwiftUI
   }
   private func end(_ session: Session, _ result: GuideEnd) {
     guard session === active else { return }
+    sawRestartPrompt = result == .finished && (session.flow as? BuiltInFlow)?.sawRestartPrompt == true
     active = nil
     session.task?.cancel()
     panel.orderOut(nil)
@@ -138,7 +140,7 @@ import SwiftUI
     }
     if let previous { session.observedTime += elapsed - previous }
     session.previousSample = elapsed
-    let sheets = windows.filter { $0.id != main.id && $0.frame.intersects(main.frame) }
+    let sheets = windows.prefix { $0.id != main.id }.filter { $0.frame.intersects(main.frame) }
     let menu =
       NSRunningApplication(processIdentifier: main.pid)?.bundleURL?.lastPathComponent
       == "System Settings.app"
@@ -166,6 +168,11 @@ import SwiftUI
       return
     }
     if state.action != action { state.action = action }
-    position(around: main.frame.union(picker?.frame ?? .null))
+    position(main: main.frame, sheets: sheets)
+  }
+
+  func position(main: CGRect, sheets: [Surface]) {
+    let dialogs = sheets.filter { $0.layer == 0 || $0.layer == 8 }
+    position(around: dialogs.map(\.frame), anchor: main)
   }
 }

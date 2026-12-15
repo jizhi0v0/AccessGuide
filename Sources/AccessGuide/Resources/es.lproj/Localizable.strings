@@ -1,6 +1,6 @@
 "deviceControl.title" = "Control y acceso a datos";
 "deviceControl.detail" = "El control total da acceso amplio al Mac y a tus datos. Puedes limitarlo a determinadas apps.";
-"deviceControl.1" = "Pulsa + en la sección para anular la protección del sistema y las apps";
+"deviceControl.1" = "En la sección para anular la protección del sistema y las apps, pulsa ⓘ junto a {app} o + si no aparece.";
 "deviceControl.2" = "Elige {app} en las solicitudes recientes";
 "deviceControl.3" = "Solo para {app}, pulsa Anular protecciones del sistema";
 "deviceControl.4" = "Lee cada aviso. Si aceptas, pulsa OK en cada uno y permite anular la protección";
@@ -12,7 +12,7 @@
 "screenRecording.3" = "Pulsa Añadir";
 "screenRecording.4" = "Pulsa Más tarde para volver";
 "back" = "Atrás";
-"picker" = "Arrastra {app} a la lista y pulsa Añadir";
+"picker" = "Arrastra {app} a la lista de archivos. Confirma la selección antes de añadir. Si no puedes añadir, cancela y revisa la lista.";
 "authenticate" = "Autentícate en Ajustes del Sistema";
 "check" = "Comprueba {app} en la lista. Vuelve o pulsa + para reintentar.";
 "intro" = "Quédate en la página indicada y comprueba que la app sea {app}. Puedes cancelar sin conceder acceso.";
@@ -32,3 +32,6 @@
 "fullDiskAccess.warnings" = "Lee los avisos. Si aceptas, pulsa OK en cada uno y activa el acceso total al disco.";
 "fullDiskAccess.folders" = "Elige solo las carpetas necesarias y pulsa Aceptar. El acceso total seguirá desactivado.";
 "scoped.cancel" = "Cancela el control total y vuelve a empezar con Elegir apps.";
+"fullDiskAccess.quit" = "Elige cuándo cerrar la app";
+"fullDiskAccess.verify" = "Comprueba que la app {app} esté seleccionada y pulsa Añadir. Si el botón está desactivado, cancela y revisa la lista de acceso total al disco.";
+"restartHint" = "Si elegiste Más tarde, cierra y vuelve a abrir {app} cuando quieras. Comprueba el permiso en Ajustes del Sistema.";
