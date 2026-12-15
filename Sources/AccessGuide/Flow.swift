@@ -166,7 +166,7 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
   var lastWarning: TimeInterval?
   var lastSelection: TimeInterval?
   var recording = RecordingPhase.idle
-  enum RecordingPhase { case idle, picker, authenticating, alert, check }
+  enum RecordingPhase { case idle, picker, dropped, authenticating, alert, check }
   mutating func advance(_ s: GuideSnapshot) -> GuideAction {
     let narrow = s.sheets.first { $0.width < 350 }
     switch kind {
@@ -237,7 +237,7 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
       }
       if s.hasPicker {
         lastPicker = s.elapsed
-        recording = .picker
+        recording = s.droppedInPicker ? .dropped : .picker
         return s.droppedInPicker ? .highlight(2) : .highlight(1, dragApp: true)
       }
       if let narrow {
@@ -255,6 +255,13 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
         }
         recording = .idle
         return .highlight(0, text: strings["authenticate"])
+      }
+      // The picker can disappear several samples before the disk choice sheet arrives.
+      // Keep Add highlighted only after a drop. A real sheet above always wins.
+      if kind == .fullDiskAccess, recording == .dropped, s.sheets.isEmpty, let lastPicker,
+        s.elapsed - lastPicker < 0.7
+      {
+        return .highlight(2)
       }
       if recording == .alert { return .finish }
       if recording != .idle {

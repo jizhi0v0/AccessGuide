@@ -99,3 +99,20 @@ import Testing
       == .highlight(3, text: disk.strings["fullDiskAccess.folders"]))
   #expect(disk.advance(.init()) == .finish)
 }
+
+@MainActor @Test func diskPickerHandoff() {
+  var disk = BuiltInFlow(kind: .fullDiskAccess, strings: .init())
+  let choice = CGSize(width: 540, height: 320)
+  #expect(disk.advance(.init(hasPicker: true, droppedInPicker: true, elapsed: 10)) == .highlight(2))
+  #expect(disk.advance(.init(elapsed: 10.14)) == .highlight(2))
+  #expect(disk.advance(.init(elapsed: 10.42)) == .highlight(2))
+  var cancelled = disk
+  var other = disk
+  #expect(disk.advance(.init(sheets: [choice], elapsed: 10.5)) == .highlight(3))
+  let retry = GuideAction.highlight(0, text: disk.strings["check"])
+  #expect(disk.advance(.init(elapsed: 10.55)) == retry)
+  #expect(other.advance(.init(sheets: [.init(width: 500, height: 320)], elapsed: 10.5)) == retry)
+  #expect(cancelled.advance(.init(elapsed: 11)) == retry)
+  #expect(cancelled.advance(.init(hasPicker: true, elapsed: 12)) == .highlight(1, dragApp: true))
+  #expect(cancelled.advance(.init(elapsed: 12.14)) == retry)
+}
