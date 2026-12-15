@@ -116,3 +116,20 @@ import Testing
   #expect(cancelled.advance(.init(hasPicker: true, elapsed: 12)) == .highlight(1, dragApp: true))
   #expect(cancelled.advance(.init(elapsed: 12.14)) == retry)
 }
+
+@MainActor @Test func diskRetryHeight() {
+  for language in GuideStrings.languages {
+    let strings = GuideStrings(language: language, appName: "Example Editor")
+    let flow = BuiltInFlow(kind: .fullDiskAccess, strings: strings)
+    let state = PanelState()
+    let view = GuideHost(rootView: Card(
+      title: flow.title, steps: flow.steps, backTitle: strings["back"], style: GuideStyle(),
+      dragStepIndices: flow.dragStepIndices, retryText: flow.retryText, progress: state, back: {}))
+    let initial = view.fittingSize
+    for action in [GuideAction.highlight(5), .highlight(4), .highlight(0, text: strings["check"])] {
+      state.action = action
+      view.layoutSubtreeIfNeeded()
+      #expect(view.fittingSize == initial, "Unexpected resize in \(language)")
+    }
+  }
+}

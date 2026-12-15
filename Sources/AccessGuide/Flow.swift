@@ -102,6 +102,7 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
 
 @MainActor struct BuiltInFlow: GuideFlow {
   var dragStepIndices: Set<Int> { [1] }
+  var retryText: String? { kind == .deviceControl ? nil : strings["check"] }
   let kind: PermissionGuide
   let strings: GuideStrings
   var selectedApp: String? = nil

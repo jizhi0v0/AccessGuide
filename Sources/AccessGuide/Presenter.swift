@@ -57,7 +57,8 @@ import SwiftUI
     active = session
     let card = Card(
       title: title, steps: session.steps, backTitle: strings["back"], style: style,
-      dragStepIndices: dragStepIndices, progress: session.state
+      dragStepIndices: dragStepIndices, retryText: (flow as? BuiltInFlow)?.retryText,
+      progress: session.state
     ) { [weak self, weak session] in
       if let session { self?.end(session, .dismissed) }
     }

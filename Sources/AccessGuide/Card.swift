@@ -90,6 +90,7 @@ struct Card: View {
   let backTitle: String
   let style: GuideStyle
   let dragStepIndices: Set<Int>
+  let retryText: String?
   @ObservedObject var progress: PanelState
   let back: () -> Void
   func label(_ i: Int) -> String {
@@ -144,7 +145,15 @@ struct Card: View {
               Circle().fill(current ? style.accent : .white.opacity(0.15))
                 .animation(.easeInOut(duration: 0.16), value: current)
             }
-          Text(verbatim: label(i)).font(.system(size: 14, weight: .medium))
+          ZStack(alignment: .topLeading) {
+            if i == 0, let retryText {
+              // Measure both localized variants at the actual row width, even when retry is shorter.
+              Text(verbatim: steps[i]).hidden()
+              Text(verbatim: retryText).hidden()
+            }
+            Text(verbatim: label(i))
+          }
+            .font(.system(size: 14, weight: .medium))
             .foregroundStyle(.white.opacity(current ? 0.96 : 0.65))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 3).frame(maxWidth: .infinity, alignment: .leading)
