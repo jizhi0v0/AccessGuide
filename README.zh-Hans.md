@@ -34,6 +34,8 @@ final class Setup {
 
 ## 多语言与扩展
 
+自定义流程可用 `var dragStepIndices: Set<Int> { [1] }` 为第二行预留拖拽图标位置。返回 `dragApp: true` 时图标淡入，文字位置不变。默认集合为空，未声明的行仍能显示图标，但文字可能重新换行。
+
 默认跟随语言偏好，支持简繁中文、英语、日语、韩语、法语、德语和西班牙语。通过 `GuideStrings(language: "zh-Hans", overrides: ["back": "返回设置"])` 覆盖语言或单条文案。保留 `{app}` 和 `{target}`，分别表示申请权限的宿主和受控应用。拖拽源始终是宿主应用。
 
 用 `GuideStyle` 调整强调色与宽度。实现 `GuideFlow` 可以接入其他流程，定义目标窗口所属应用、打开动作、步骤与状态转换。参见[完整示例](README.md#define-another-flow)。每次传入新的流程实例，行号从零开始。主线程定期调用更新方法，避免在其中阻塞等待。

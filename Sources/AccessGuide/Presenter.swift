@@ -45,6 +45,7 @@ import SwiftUI
     }
     let session = Session(flow, onEnd)
     let title = flow.title
+    let dragStepIndices = flow.dragStepIndices
     guard generation == request else {
       onEnd(.replaced)
       return
@@ -56,7 +57,7 @@ import SwiftUI
     active = session
     let card = Card(
       title: title, steps: session.steps, backTitle: strings["back"], style: style,
-      progress: session.state
+      dragStepIndices: dragStepIndices, progress: session.state
     ) { [weak self, weak session] in
       if let session { self?.end(session, .dismissed) }
     }

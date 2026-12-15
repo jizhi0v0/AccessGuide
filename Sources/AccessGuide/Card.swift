@@ -89,6 +89,7 @@ struct Card: View {
   let steps: [String]
   let backTitle: String
   let style: GuideStyle
+  let dragStepIndices: Set<Int>
   @ObservedObject var progress: PanelState
   let back: () -> Void
   func label(_ i: Int) -> String {
@@ -130,25 +131,36 @@ struct Card: View {
           false)
       )
       .environment(\.colorScheme, .dark)
-      .animation(.easeInOut(duration: 0.16), value: progress.index)
   }
   private var rows: some View {
     VStack(spacing: 8) {
       ForEach(steps.indices, id: \.self) { i in
         let current = progress.index == i
+        let showIcon = drag && current
         HStack(alignment: .top, spacing: 10) {
           Text("\(i+1)").font(.system(size: 13, weight: .semibold))
             .frame(width: 24, height: 24)
-            .background(current ? style.accent : .white.opacity(0.15), in: Circle())
+            .background {
+              Circle().fill(current ? style.accent : .white.opacity(0.15))
+                .animation(.easeInOut(duration: 0.16), value: current)
+            }
           Text(verbatim: label(i)).font(.system(size: 14, weight: .medium))
             .foregroundStyle(.white.opacity(current ? 0.96 : 0.65))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 3).frame(maxWidth: .infinity, alignment: .leading)
-          if drag && current {
-            DragIcon(accepted: progress.acceptDrop).frame(width: 34, height: 34)
+          if dragStepIndices.contains(i) || showIcon {
+            Color.clear.frame(width: 34, height: 34)
+              .overlay {
+                if showIcon {
+                  DragIcon(accepted: progress.acceptDrop).transition(.opacity)
+                }
+              }
+              .animation(.easeInOut(duration: 0.16), value: showIcon)
           }
-        }.padding(8).background(
-          style.accent.opacity(current ? 0.15 : 0), in: RoundedRectangle(cornerRadius: 8))
+        }.padding(8).background {
+          RoundedRectangle(cornerRadius: 8).fill(style.accent.opacity(current ? 0.15 : 0))
+            .animation(.easeInOut(duration: 0.16), value: current)
+        }
       }
     }.padding(.horizontal, 3).padding(.vertical, 9)
   }

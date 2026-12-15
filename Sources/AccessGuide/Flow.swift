@@ -35,12 +35,16 @@ public struct GuideSnapshot: Sendable {
 @MainActor public protocol GuideFlow {
   var title: String { get }
   var steps: [String] { get }
+  /// Zero-based rows that need space for a drag icon before they become active.
+  var dragStepIndices: Set<Int> { get }
   var targetBundleIdentifier: String? { get }
   mutating func open() -> Bool
   mutating func update(_ snapshot: GuideSnapshot) -> GuideAction
 }
 
 extension GuideFlow {
+  public var dragStepIndices: Set<Int> { [] }
+
   public var targetBundleIdentifier: String? {
     Bundle(url: URL(fileURLWithPath: "/System/Applications/System Settings.app"))?.bundleIdentifier
   }
@@ -97,6 +101,7 @@ public enum PermissionGuide: String, CaseIterable, Sendable {
 }
 
 @MainActor struct BuiltInFlow: GuideFlow {
+  var dragStepIndices: Set<Int> { [1] }
   let kind: PermissionGuide
   let strings: GuideStrings
   var selectedApp: String? = nil

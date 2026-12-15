@@ -67,6 +67,8 @@ The default language follows the user’s preferences. English, Simplified Chine
 
 ## Define another flow
 
+For custom flows, declare the zero-based rows that can return `dragApp: true`. For example, `var dragStepIndices: Set<Int> { [1] }` reserves space on the second row so the icon fades in without moving the text. The default is an empty set. Undeclared rows can still show the icon, but the text may reflow.
+
 ```swift
 import AccessGuide
 import AppKit
