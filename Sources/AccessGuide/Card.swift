@@ -122,7 +122,8 @@ struct Card: View {
             .onChange(of: progress.index) { _, i in reader.scrollTo(i, anchor: .center) }
         }.frame(height: progress.maxHeight)
       }.frame(maxHeight: progress.maxHeight)
-    }.frame(width: style.width).background(Color(white: 0.145).opacity(0.99))
+    }.frame(width: style.width).fixedSize(horizontal: false, vertical: true)
+      .background(Color(white: 0.145).opacity(0.99))
       .clipShape(RoundedRectangle(cornerRadius: 17))
       .overlay(
         RoundedRectangle(cornerRadius: 17).strokeBorder(.white.opacity(0.12)).allowsHitTesting(
